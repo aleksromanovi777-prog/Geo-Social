@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Geo Social",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "GeoSocial",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
