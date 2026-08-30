@@ -1,11 +1,12 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Geo Social",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "GeoSocial",
   "start_url": "/",
-  "theme_color": "#ffffff"
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Geo Social - Georgian Social Network Application",
+  "dir": "ltr",
+  "orientation": "any",
+  "scope": "/"
 }
