@@ -4,376 +4,160 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geo Social</title>
-    <!-- ეს ხაზი აუცილებელია მანიფესტისთვის -->
-    <link rel="manifest" href="manifest.json">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #fafafa; color: #262626; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        body { background-color: #fafafa; color: #262626; display: flex; flex-direction: column; align-items: center; }
+        header { width: 100%; max-width: 600px; background: #fff; border-bottom: 1px solid #dbdbdb; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 24px; font-weight: bold; font-style: italic; }
+        .search-box { width: 100%; max-width: 600px; padding: 10px; background: #fff; border-bottom: 1px solid #dbdbdb; display: flex; justify-content: center; }
+        .search-box input { width: 95%; padding: 8px 12px; border: 1px solid #dbdbdb; border-radius: 8px; background: #efefef; outline: none; }
+        .feed { width: 100%; max-width: 600px; padding-bottom: 60px; }
+        .post { background: #fff; border: 1px solid #dbdbdb; margin-bottom: 15px; border-radius: 3px; }
+        .post-header { display: flex; align-items: center; padding: 10px 15px; cursor: pointer; }
+        .post-header img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; margin-right: 10px; }
+        .post-header .username { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+        .verified { color: #0095f6; font-size: 14px; }
+        .post-img { width: 100%; max-height: 500px; object-fit: cover; cursor: pointer; }
+        .post-actions { display: flex; gap: 15px; padding: 10px 15px; align-items: center; }
+        .post-actions button { background: none; border: none; cursor: pointer; font-size: 22px; }
+        .post-likes { padding: 0 15px; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+        .post-caption { padding: 0 15px 10px 15px; font-size: 14px; }
+        .post-caption span { font-weight: 600; margin-right: 5px; }
+        .comments-section { padding: 0 15px 10px 15px; border-top: 1px solid #efefef; font-size: 13px; }
+        .comment-input { display: flex; padding: 10px 15px; border-top: 1px solid #dbdbdb; }
+        .comment-input input { flex: 1; border: none; outline: none; font-size: 14px; }
+        .comment-input button { background: none; border: none; color: #0095f6; font-weight: 600; cursor: pointer; }
         
-        .phone-frame {
-            width: 100%; max-width: 414px; height: 100%; background: #fff;
-            display: flex; flex-direction: column; position: relative; border: 1px solid #dbdbdb;
-        }
-
-        /* ავტორიზაციის / რეგისტრაციის ეკრანი */
-        #auth-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: #fff; z-index: 2000; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; padding: 25px; text-align: center;
-            overflow-y: auto;
-        }
-        .auth-logo { font-family: 'Billabong', cursive; font-size: 42px; margin-bottom: 20px; }
-        .auth-logo span { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold;}
-
-        .btn-google {
-            background: #fff; color: #444; border: 1px solid #dbdbdb; padding: 12px 15px;
-            border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; display: flex;
-            align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; font-size: 14px;
-        }
-        .divider { width: 100%; text-align: center; border-bottom: 1px solid #dbdbdb; line-height: 0.1em; margin: 15px 0; color: #8e8e8e; font-size: 12px; }
-        .divider span { background:#fff; padding: 0 10px; }
-
-        .form-box { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-        
-        .footer-note {
-            font-size: 13px; 
-            color: #ed4956; 
-            font-weight: bold;
-            margin-top: 25px; 
-            line-height: 1.5; 
-            text-align: center;
-        }
-
-        /* ზედა მენიუ */
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 16px; border-bottom: 1px solid #dbdbdb; background: #fff; height: 60px;
-        }
-        .logo { font-family: 'Billabong', cursive; font-size: 32px; cursor: pointer; }
-        .logo span { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold;}
-        .header-icons { display: flex; gap: 20px; font-size: 22px; cursor: pointer; }
-
-        /* სთორები */
-        .story-bar { padding: 10px; display: flex; gap: 15px; overflow-x: auto; border-bottom: 1px solid #efefef; }
-        .story-item { text-align: center; }
-        .story-ring {
-            width: 64px; height: 64px; border-radius: 50%; padding: 2px;
-            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-        }
-        .story-avatar {
-            width: 60px; height: 60px; border-radius: 50%; background: #ccc; border: 2px solid #fff;
-            display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; font-weight: bold; overflow: hidden;
-        }
-        .story-username { font-size: 11px; margin-top: 4px; color: #262626; width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-
-        /* კონტენტი */
-        .content { flex: 1; overflow-y: auto; padding-bottom: 55px; }
-        .screen { display: none; }
-        .screen.active { display: block; }
-
-        /* პოსტები */
-        .post { background: #fff; border-bottom: 1px solid #dbdbdb; margin-bottom: 15px; }
-        .post-header { display: flex; align-items: center; padding: 10px 12px; justify-content: space-between;}
-        .post-userinfo { display: flex; align-items: center; }
-        .post-avatar { width: 32px; height: 32px; border-radius: 50%; background: #db2777; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; margin-right: 10px; overflow: hidden; font-weight: bold;}
-        .username { font-weight: 600; font-size: 14px; display: flex; align-items: center; color: #262626; }
-        
-        .verified-badge {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 13px; height: 13px; background-color: #0095f6; color: white;
-            border-radius: 50%; font-size: 8px; margin-left: 4px;
-        }
-
-        .post-media { width: 100%; background: #000; display: flex; align-items: center; justify-content: center; }
-        .post-media img, .post-media video { width: 100%; height: auto; max-height: 450px; object-fit: cover; }
-        
-        .post-actions-bar { padding: 10px 12px; display: flex; justify-content: space-between; font-size: 22px; }
-        .post-action-icons { display: flex; gap: 15px; }
-        .post-content { padding: 0 12px 12px; font-size: 14px; }
-        .post-content b { margin-right: 5px; }
-
-        /* ქვედა ნავიგაცია */
-        .nav-bar {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 55px;
-            background: #fff; border-top: 1px solid #dbdbdb; display: flex;
-            justify-content: space-around; align-items: center; z-index: 100;
-        }
-        .nav-item { font-size: 22px; cursor: pointer; color: #262626; text-align: center; }
-        .nav-item.active { font-weight: bold; }
-
-        /* ღილაკები და ფორმები */
-        .btn { background: #0095f6; color: white; border: none; padding: 12px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
-        input { width: 100%; padding: 12px; margin: 4px 0; border: 1px solid #dbdbdb; border-radius: 6px; outline: none; background: #fafafa; font-size: 14px;}
-        
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000;
-        }
-        .modal-content { background: #fff; width: 90%; max-width: 380px; border-radius: 12px; padding: 20px; }
-        .switch-auth { color: #0095f6; font-size: 13px; cursor: pointer; margin-top: 12px; display: block; font-weight: 600; }
+        /* Modal for Photo Viewer */
+        #photoModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; flex-direction: column; }
+        #photoModal img { max-width: 90%; max-height: 80%; border-radius: 5px; }
+        #photoModal a { margin-top: 15px; background: #0095f6; color: #fff; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: bold; }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Billabong&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<div class="phone-frame">
-    <!-- ავტორიზაციის / რეგისტრაციის ეკრანი -->
-    <div id="auth-screen">
-        <div class="auth-logo">Geo<span>Social</span></div>
-        
-        <button class="btn-google" onclick="loginWithGoogle()">
-            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.22 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.83 0 12s.43 3.87 1.18 5.39l4.09-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.15 2.68 1.18 6.61l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-            Google-ით შესვლა
-        </button>
-
-        <div class="divider"><span>ან</span></div>
-
-        <!-- შესვლის ფორმა -->
-        <div id="login-form" class="form-box">
-            <input type="text" id="login-username" placeholder="ნიკნეიმი (Username)">
-            <input type="password" id="login-password" placeholder="პაროლი">
-            <button class="btn" onclick="handleLogin()" style="margin-top: 6px;">შესვლა</button>
-            <span class="switch-auth" onclick="toggleAuthMode()">არ გაქვს ანგარიში? <b>რეგისტრაცია</b></span>
-        </div>
-
-        <!-- რეგისტრაციის ფორმა -->
-        <div id="register-form" class="form-box" style="display: none;">
-            <input type="text" id="reg-username" placeholder="ახალი ნიკნეიმი (Username)">
-            <input type="email" id="reg-email" placeholder="ელ-ფოსტა (Email)">
-            <input type="password" id="reg-password" placeholder="პაროლი">
-            <button class="btn" onclick="handleRegister()" style="margin-top: 6px; background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);">რეგისტრაცია</button>
-            <span class="switch-auth" onclick="toggleAuthMode()">უკვე გაქვს ანგარიში? <b>შესვლა</b></span>
-        </div>
-
-        <div class="footer-note">
-            Geo Social Community 2026 ყველა უფლება დაცულია!<br>Contact: aleksromanovi777@gmail.com
-        </div>
-    </div>
-
-    <!-- ზედა მენიუ -->
     <header>
-        <div class="logo" onclick="switchTab('feed')">Geo<span>Social</span></div>
-        <div class="header-icons">
-            <span onclick="openNewPostModal()" title="ახალი პოსტი">➕</span>
-            <span onclick="switchTab('messages')" title="შეტყობინებები">💬</span>
+        <h1>GeoSocial</h1>
+        <div id="user-stats" style="font-size: 13px; color: #555;">
+            ფოლოვერები: <span id="followers-count">120</span> | გამოწერები: <span id="following-count">45</span>
         </div>
     </header>
 
-    <!-- ძირითადი შიგთავსი -->
-    <div class="content">
-        <!-- მთავარი გვერდი (Feed) -->
-        <div id="feed-screen" class="screen active">
-            <div class="story-bar">
-                <div class="story-item">
-                    <div class="story-ring"><div class="story-avatar" id="current-user-story-avatar">AS</div></div>
-                    <div class="story-username">შენი სთორი</div>
-                </div>
-                <div class="story-item">
-                    <div class="story-ring"><div class="story-avatar" style="background:#4f46e5;">NB</div></div>
-                    <div class="story-username">ნინო ბერიძე</div>
-                </div>
-            </div>
-            <div id="posts-container">
-                <div class="post">
-                    <div class="post-header">
-                        <div class="post-userinfo">
-                            <div class="post-avatar" style="background:#4f46e5;">NB</div>
-                            <span class="username">ნინო ბერიძე <span class="verified-badge">✓</span></span>
-                        </div>
-                    </div>
-                    <div class="post-media">
-                        <div style="padding: 40px; color: #fff; text-align: center;">მოგესალმებით Geo Social-ში! გააზიარე შენი პირველი ფოტო 📸</div>
-                    </div>
-                    <div class="post-actions-bar">
-                        <div class="post-action-icons">
-                            <span>❤️</span><span>💬</span><span>✈️</span>
-                        </div>
-                        <span>💾</span>
-                    </div>
-                    <div class="post-content"><b>ნინო ბერიძე</b> ძაან მაგარი აპლიკაციაა! წარმატებები ყველას.</div>
-                </div>
-            </div>
-        </div>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="მეგობრების ძებნა სახელით..." onkeyup="searchUsers()">
+    </div>
 
-        <!-- ძიების ეკრანი -->
-        <div id="explore-screen" class="screen">
-            <div style="padding: 20px; text-align: center;">
-                <h3>აღმოჩენა</h3>
-                <p style="color: #8e8e8e; margin-top: 10px;">პოპულარული ფოტოები და ვიდეოები.</p>
+    <div class="feed" id="feedContainer">
+        <div class="post" data-username="aleks">
+            <div class="post-header" onclick="goToProfile('aleks')">
+                <img src="https://cdn-icons-png.flaticon.com/512/124/124010.png" alt="avatar">
+                <span class="username">aleks <span class="verified">✔</span></span>
             </div>
-        </div>
-
-        <!-- შეტყობინებების ეკრანი -->
-        <div id="messages-screen" class="screen">
-            <div style="padding: 15px; font-weight: bold; border-bottom: 1px solid #dbdbdb;">პირადი შეტყობინებები</div>
-            <div style="padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
-                <div class="post-avatar" style="background:#4f46e5; width: 45px; height: 45px;">NB</div>
-                <div>
-                    <div style="font-weight: 600; font-size: 14px;">ნინო ბერიძე</div>
-                    <div style="font-size: 12px; color: #8e8e8e;">გამარჯობა! როგორია აპი?</div>
-                </div>
+            <img src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1" class="post-img" onclick="openModal(this.src)" alt="Post image">
+            <div class="post-actions">
+                <button onclick="toggleLike(this)">❤️</button>
+                <button onclick="focusComment(this)">💬</button>
+                <button onclick="sharePost()">↗️</button>
             </div>
-        </div>
-
-        <!-- პროფილის ეკრანი -->
-        <div id="profile-screen" class="screen">
-            <div style="padding: 25px; text-align: center;">
-               <div class="story-ring" style="width: 84px; height: 84px; margin: 0 auto; padding: 3px;">
-                    <div class="story-avatar" id="profile-page-avatar" style="width: 78px; height: 78px; font-size: 28px; background:#db2777;">AS</div>
-               </div>
-                <h2 id="profile-page-name" class="username" style="justify-content: center; font-size: 18px; margin-top: 12px;">
-                    ავთანდილი <span class="verified-badge">✓</span>
-                </h2>
-                <p style="font-size: 13px; color: #8e8e8e; margin-top: 4px;" id="profile-page-handle">@avtandili</p>
-                <button class="btn" style="margin-top: 15px; background: #efefef; color: #262626;" onclick="logout()">გასვლა (Log Out)</button>
-                
-                <div class="footer-note" style="margin-top: 30px;">
-                    Geo Social Community 2026 ყველა უფლება დაცულია!<br>Contact: aleksromanovi777@gmail.com
-                </div>
+            <div class="post-likes">მოწონება: <span class="likes-num">14</span></div>
+            <div class="post-caption"><span>aleks</span> პირველი პოსტი ჩემს ახალ აპლიკაციაში! 🇬🇪</div>
+            <div class="comments-section" id="commentsList">
+                <div><b>giorgi:</b> ძაან მაგარია! 🔥</div>
+            </div>
+            <div class="comment-input">
+                <input type="text" placeholder="დაწერე კომენტარი..." onkeypress="handleComment(event, this)">
+                <button onclick="addComment(this)">გაგზავნა</button>
             </div>
         </div>
     </div>
 
-    <!-- ქვედა მენიუ -->
-    <div class="nav-bar">
-        <div class="nav-item active" onclick="switchTab('feed', this)" title="მთავარი">🏠</div>
-        <div class="nav-item" onclick="switchTab('explore', this)" title="ძიება">🔍</div>
-        <div class="nav-item" onclick="openNewPostModal()" title="ატვირთვა">➕</div>
-        <div class="nav-item" onclick="switchTab('messages', this)" title="ჩატი">💬</div>
-        <div class="nav-item" onclick="switchTab('profile', this)" title="პროფილი">👤</div>
+    <div id="photoModal" onclick="closeModal()">
+        <img id="modalImg" src="">
+        <a id="downloadBtn" href="" download="photo.jpg" onclick="event.stopPropagation()">ფოტოს გადმოწერა 📥</a>
     </div>
-</div>
 
-<!-- პოსტის დამატების ფანჯარა -->
-<div id="new-post-modal" class="modal-overlay" onclick="closeNewPostModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <h3>ახალი პოსტის შექმნა</h3>
-        <input type="text" id="post-caption" placeholder="დაწერეთ აღწერა...">
-        <label style="font-size: 13px; font-weight: bold; margin-top: 10px; display: block;">აირჩიეთ ფოტო ან ვიდეო:</label>
-        <input type="file" id="post-file-input" accept="image/*,video/*" style="background:#fff;">
-        <button class="btn" onclick="publishPost()" style="margin-top: 15px;">გაზიარება</button>
-    </div>
-</div>
-
-<script>
-    let loggedInUser = "ავთანდილი";
-
-    function toggleAuthMode() {
-        const loginForm = document.getElementById('login-form');
-        const registerForm = document.getElementById('register-form');
-        if (loginForm.style.display === 'none') {
-            loginForm.style.display = 'flex';
-            registerForm.style.display = 'none';
-        } else {
-            loginForm.style.display = 'none';
-            registerForm.style.display = 'flex';
-        }
-    }
-
-    function loginWithGoogle() {
-        loggedInUser = "Google User";
-        setupUserSession();
-    }
-
-    function handleLogin() {
-        const username = document.getElementById('login-username').value.trim();
-        if(username) {
-            loggedInUser = username;
-            setupUserSession();
-        } else {
-            alert('გთხოვთ შეიყვანოთ ნიკნეიმი!');
-        }
-    }
-
-    function handleRegister() {
-        const username = document.getElementById('reg-username').value.trim();
-        const email = document.getElementById('reg-email').value.trim();
-        const password = document.getElementById('reg-password').value.trim();
-
-        if(username && email && password) {
-            loggedInUser = username;
-            alert('რეგისტრაცია წარმატებით დასრულდა!');
-            setupUserSession();
-        } else {
-            alert('გთხოვთ შეავსოთ ყველა ველი რეგისტრაციისთვის!');
-        }
-    }
-
-    function setupUserSession() {
-        document.getElementById('profile-page-name').innerHTML = `${loggedInUser} <span class="verified-badge">✓</span>`;
-        document.getElementById('profile-page-handle').innerText = `@${loggedInUser.toLowerCase().replace(/\s/g, '')}`;
-        document.getElementById('current-user-story-avatar').innerText = loggedInUser.substring(0,2).toUpperCase();
-        document.getElementById('profile-page-avatar').innerText = loggedInUser.substring(0,2).toUpperCase();
-        
-        document.getElementById('auth-screen').style.display = 'none';
-    }
-
-    function logout() {
-        document.getElementById('auth-screen').style.display = 'flex';
-        document.getElementById('login-username').value = '';
-        document.getElementById('login-password').value = '';
-    }
-
-    function switchTab(tabName, element) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        if(element) document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        
-        if(tabName === 'feed') document.getElementById('feed-screen').classList.add('active');
-        if(tabName === 'explore') document.getElementById('explore-screen').classList.add('active');
-        if(tabName === 'messages') document.getElementById('messages-screen').classList.add('active');
-        if(tabName === 'profile') document.getElementById('profile-screen').classList.add('active');
-        
-        if(element) element.classList.add('active');
-    }
-
-    function openNewPostModal() { document.getElementById('new-post-modal').style.display = 'flex'; }
-    function closeNewPostModal(e) { if(e.target.id === 'new-post-modal') document.getElementById('new-post-modal').style.display = 'none'; }
-
-    function publishPost() {
-        const caption = document.getElementById('post-caption').value;
-        const fileInput = document.getElementById('post-file-input');
-        
-        if (fileInput.files && fileInput.files[0]) {
-            const file = fileInput.files[0];
-            const reader = new FileReader();
-            
-            reader.onload = function(e) {
-                const mediaUrl = e.target.result;
-                const isVideo = file.type.startsWith('video');
-                
-                const postsContainer = document.getElementById('posts-container');
-                const postHTML = `
-                    <div class="post">
-                        <div class="post-header">
-                            <div class="post-userinfo">
-                                <div class="post-avatar">${loggedInUser.substring(0,2).toUpperCase()}</div>
-                                <span class="username">${loggedInUser} <span class="verified-badge">✓</span></span>
-                            </div>
-                        </div>
-                        <div class="post-media">
-                            ${isVideo ? `<video controls src="${mediaUrl}"></video>` : `<img src="${mediaUrl}">`}
-                        </div>
-                        <div class="post-actions-bar">
-                            <div class="post-action-icons">
-                                <span>❤️</span><span>💬</span><span>✈️</span>
-                            </div>
-                            <span>💾</span>
-                        </div>
-                        <div class="post-content"><b>${loggedInUser}</b> ${caption}</div>
-                    </div>
-                `;
-                postsContainer.insertAdjacentHTML('afterbegin', postHTML);
-                document.getElementById('post-caption').value = '';
-                fileInput.value = '';
-                document.getElementById('new-post-modal').style.display = 'none';
-                switchTab('feed');
+    <script>
+        // ლაიქის ღილაკი
+        function toggleLike(btn) {
+            let post = btn.closest('.post');
+            let likesSpan = post.querySelector('.likes-num');
+            let count = parseInt(likesSpan.innerText);
+            if (btn.style.color === 'red') {
+                btn.style.color = 'black';
+                likesSpan.innerText = count - 1;
+            } else {
+                btn.style.color = 'red';
+                likesSpan.innerText = count + 1;
             }
-            reader.readAsDataURL(file);
-        } else {
-            alert('გთხოვთ აირჩიოთ ფოტო ან ვიდეო ფაილი!');
         }
-    }
-</script>
 
+        // გაზიარების ისარი (Share API)
+        function sharePost() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Geo Social',
+                    text: 'ნახე ეს პოსტი Geo Social-ზე!',
+                    url: window.location.href,
+                }).catch(() => {});
+            } else {
+                alert('გაზიარება არ არის მხარდაჭერილი ამ ბრაუზერში.');
+            }
+        }
+
+        // კომენტარის დამატება
+        function addComment(btn) {
+            let input = btn.previousElementSibling;
+            if (input.value.trim() === '') return;
+            let commentsList = btn.closest('.post').querySelector('.comments-section');
+            let newComment = document.createElement('div');
+            newComment.innerHTML = `<b>შენ:</b> ${input.value}`;
+            commentsList.appendChild(newComment);
+            input.value = '';
+        }
+
+        function handleComment(e, input) {
+            if (e.key === 'Enter') {
+                addComment(input.nextElementSibling);
+            }
+        }
+
+        function focusComment(btn) {
+            let input = btn.closest('.post').querySelector('.comment-input input');
+            input.focus();
+        }
+
+        // ფოტოს გადიდება და გადმოწერა
+        function openModal(src) {
+            let modal = document.getElementById('photoModal');
+            let modalImg = document.getElementById('modalImg');
+            let downloadBtn = document.getElementById('downloadBtn');
+            modal.style.display = 'flex';
+            modalImg.src = src;
+            downloadBtn.href = src;
+        }
+
+        function closeModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+
+        // პროფილზე გადასვლა
+        function goToProfile(username) {
+            alert(username + '-ის პროფილზე გადასვლა...');
+        }
+
+        // მეგობრების ძებნა სახელით
+        function searchUsers() {
+            let query = document.getElementById('searchInput').value.toLowerCase();
+            let posts = document.querySelectorAll('.post');
+            posts.forEach(post => {
+                let username = post.getAttribute('data-username');
+                if (username.includes(query)) {
+                    post.style.display = 'block';
+                } else {
+                    post.style.display = 'none';
+                }
+            });
+        }
+    </script>
 </body>
 </html>
