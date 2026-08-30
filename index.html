@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geo Social</title>
+    <!-- ეს ხაზი აუცილებელია მანიფესტისთვის -->
+    <link rel="manifest" href="manifest.json">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: #fafafa; color: #262626; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
@@ -33,7 +35,6 @@
 
         .form-box { width: 100%; display: flex; flex-direction: column; gap: 8px; }
         
-        /* დიდი, წითელი და თვალშისაცემი საავტორო წარწერა */
         .footer-note {
             font-size: 13px; 
             color: #ed4956; 
@@ -218,7 +219,7 @@
         <div id="profile-screen" class="screen">
             <div style="padding: 25px; text-align: center;">
                <div class="story-ring" style="width: 84px; height: 84px; margin: 0 auto; padding: 3px;">
-                   <div class="story-avatar" id="profile-page-avatar" style="width: 78px; height: 78px; font-size: 28px; background:#db2777;">AS</div>
+                    <div class="story-avatar" id="profile-page-avatar" style="width: 78px; height: 78px; font-size: 28px; background:#db2777;">AS</div>
                </div>
                 <h2 id="profile-page-name" class="username" style="justify-content: center; font-size: 18px; margin-top: 12px;">
                     ავთანდილი <span class="verified-badge">✓</span>
